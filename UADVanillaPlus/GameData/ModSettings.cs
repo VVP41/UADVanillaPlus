@@ -19,6 +19,7 @@ internal static class ModSettings
     private const string CampaignNavalMobilityModeKey = "uadvp_campaign_naval_mobility_mode";
     private const string TaskForceSustainmentFullKey = "uadvp_task_force_sustainment_full";
     private const string BattleWeatherAlwaysSunnyKey = "uadvp_battle_weather_always_sunny";
+    private const string ScreenEdgePanningEnabledKey = "uadvp_screen_edge_panning_enabled";
     private const string BattleSpottingRangeModeKey = "uadvp_battle_spotting_range_mode";
     private const string BattleDamageModeKey = "uadvp_battle_damage_mode";
     private const string RealisticShellDamageModeKey = "uadvp_realistic_shell_damage_mode";
@@ -53,6 +54,7 @@ internal static class ModSettings
     private static CampaignNavalMobilityMode? campaignNavalMobilityMode;
     private static bool? taskForceSustainmentFullEnabled;
     private static bool? battleWeatherAlwaysSunny;
+    private static bool? screenEdgePanningEnabled;
     private static BattleSpottingRangeMode? battleSpottingRangeMode;
     private static BattleDamageMode? battleDamageMode;
     private static RealisticShellDamageMode? realisticShellDamageMode;
@@ -371,6 +373,19 @@ internal static class ModSettings
             HullWeightAdjustment.ApplyCurrentSetting("option change");
             ProtectionWeightBalance.ApplyCurrentSetting("option change");
             ShipWeightBalance.ApplyCurrentSetting("option change");
+        }
+    }
+
+    internal static bool ScreenEdgePanningEnabled
+    {
+        get => screenEdgePanningEnabled ??= PlayerPrefs.GetInt(ScreenEdgePanningEnabledKey, 0) != 0;
+        set
+        {
+            screenEdgePanningEnabled = value;
+            PlayerPrefs.SetInt(ScreenEdgePanningEnabledKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+            Melon<UADVanillaPlusMod>.Logger.Msg($"UADVP option: Screen Edge Panning mode {ScreenEdgePanningModeText(value)}.");
+            LogCurrentSettings("after Screen Edge Panning change");
         }
     }
 
@@ -713,6 +728,7 @@ internal static class ModSettings
 
     private static string CurrentSettingsText()
         => $"Battle Weather={BattleWeatherModeText(BattleWeatherAlwaysSunny)}; " +
+           $"Screen Edge Panning={ScreenEdgePanningModeText(ScreenEdgePanningEnabled)}; " +
            $"Battle Spotting={BattleSpottingRangeModeText(BattleSpottingRange)}; " +
            $"Battle Damage={BattleDamageModeText(BattleDamage)}; " +
            $"Realistic Shell Damage={RealisticShellDamageModeText(RealisticShellDamage)}; " +
@@ -746,6 +762,9 @@ internal static class ModSettings
 
     internal static string BattleWeatherModeText(bool alwaysSunny)
         => alwaysSunny ? "Always Sunny" : "Vanilla";
+
+    internal static string ScreenEdgePanningModeText(bool enabled)
+        => enabled ? "On" : "Off";
 
     internal static string PortStrikeModeText(bool balanced)
         => balanced ? "Balanced" : "Vanilla";

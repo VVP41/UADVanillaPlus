@@ -20,7 +20,7 @@ internal static class InGameOptionsMenuPatch
         Campaign,
         CampaignII,
         ShipDesign,
-        Experimental,
+        Visual,
         NationShipPaints,
     }
 
@@ -28,6 +28,7 @@ internal static class InGameOptionsMenuPatch
     private const string MenuName = "UADVP Options";
     private const string ContentName = "UADVP_OptionsContent";
     private const string BattleWeatherOptionName = "UADVP_Option_BattleWeather";
+    private const string ScreenEdgePanningOptionName = "UADVP_Option_ScreenEdgePanning";
     private const string BattleSpottingRangeOptionName = "UADVP_Option_BattleSpottingRange";
     private const string BattleDamageOptionName = "UADVP_Option_BattleDamage";
     private const string RealisticShellDamageOptionName = "UADVP_Option_RealisticShellDamage";
@@ -273,7 +274,7 @@ internal static class InGameOptionsMenuPatch
         AddSectionButton(sections.transform, Section.Campaign, "Campaign");
         AddSectionButton(sections.transform, Section.CampaignII, "Campaign II");
         AddSectionButton(sections.transform, Section.ShipDesign, "Ship Design");
-        AddSectionButton(sections.transform, Section.Experimental, "Experimental");
+        AddSectionButton(sections.transform, Section.Visual, "Visual");
         if (ModSettings.ExperimentalNationShipPaintsEnabled)
             AddSectionButton(sections.transform, Section.NationShipPaints, "Ship Paints");
     }
@@ -542,7 +543,15 @@ internal static class InGameOptionsMenuPatch
                     ("Unrestricted", ModSettings.SuperstructureRefitsEnabled, () => SetSuperstructureRefitsMode(true)),
                     ("Vanilla", !ModSettings.SuperstructureRefitsEnabled, () => SetSuperstructureRefitsMode(false)));
                 break;
-            case Section.Experimental:
+            case Section.Visual:
+                AddSegmentedOption(
+                    pane.transform,
+                    ScreenEdgePanningOptionName,
+                    "Screen Edge Panning",
+                    "Off disables mouse-at-screen-edge camera panning in battle and campaign views while leaving keyboard, drag, zoom, and minimap camera controls available. On restores vanilla edge panning.",
+                    true,
+                    ("Off", !ModSettings.ScreenEdgePanningEnabled, () => SetScreenEdgePanningMode(false)),
+                    ("On", ModSettings.ScreenEdgePanningEnabled, () => SetScreenEdgePanningMode(true)));
                 AddSegmentedOption(
                     pane.transform,
                     CampaignMapWraparoundOptionName,
@@ -743,7 +752,7 @@ internal static class InGameOptionsMenuPatch
     private static void SelectSection(Section section)
     {
         if (section == Section.NationShipPaints && !ModSettings.ExperimentalNationShipPaintsEnabled)
-            section = Section.Experimental;
+            section = Section.Visual;
 
         selectedSection = section;
         RefreshMenu();
@@ -753,6 +762,15 @@ internal static class InGameOptionsMenuPatch
     {
         if (ModSettings.BattleWeatherAlwaysSunny != alwaysSunny)
             ModSettings.BattleWeatherAlwaysSunny = alwaysSunny;
+
+        RefreshMenu();
+        RefreshLauncherButton();
+    }
+
+    private static void SetScreenEdgePanningMode(bool enabled)
+    {
+        if (ModSettings.ScreenEdgePanningEnabled != enabled)
+            ModSettings.ScreenEdgePanningEnabled = enabled;
 
         RefreshMenu();
         RefreshLauncherButton();
@@ -1009,7 +1027,7 @@ internal static class InGameOptionsMenuPatch
         if (enabled)
             selectedSection = Section.NationShipPaints;
         else if (selectedSection == Section.NationShipPaints)
-            selectedSection = Section.Experimental;
+            selectedSection = Section.Visual;
 
         RefreshMenu();
         RefreshLauncherButton();
@@ -1201,7 +1219,7 @@ internal static class InGameOptionsMenuPatch
     private static void NormalizeSelectedSection()
     {
         if (selectedSection == Section.NationShipPaints && !ModSettings.ExperimentalNationShipPaintsEnabled)
-            selectedSection = Section.Experimental;
+            selectedSection = Section.Visual;
     }
 
     private static void RefreshLauncherButton()
@@ -1219,7 +1237,7 @@ internal static class InGameOptionsMenuPatch
     }
 
     private static bool AnyBalanceOptionEnabled()
-        => ModSettings.BattleWeatherAlwaysSunny || ModSettings.BattleSpottingRange != ModSettings.BattleSpottingRangeMode.Vanilla || ModSettings.BattleDamage != ModSettings.BattleDamageMode.Vanilla || ModSettings.RealisticShellDamageEnabled || ModSettings.DesignAccuracyPenaltiesBalanced || ModSettings.PortStrikeBalanced || ModSettings.SeaTransportLossesActiveForcesEnabled || ModSettings.AiFleetComposition != ModSettings.AiFleetCompositionMode.Vanilla || ModSettings.AdvancedAiBuilderEnabled || ModSettings.SmartAiDesignsEnabled || ModSettings.SmartRefitsEnabled || ModSettings.CampaignNavalMobility != ModSettings.CampaignNavalMobilityMode.Vanilla || ModSettings.TaskForceSustainmentFullEnabled || ModSettings.AiTaskForceStagingEnabled || ModSettings.HullSpeedAdjustmentEnabled || ModSettings.HullWeightAdjustmentEnabled || ModSettings.MajorShipTorpedoesRestricted || ModSettings.ObsoleteDesignRetentionEnabled || ModSettings.SuperstructureRefitsEnabled || ModSettings.ShipyardCapacityBalanced || ModSettings.ForeignPortCapacity != ModSettings.ForeignPortCapacityMode.Vanilla || ModSettings.ArmyLogistics != ModSettings.ArmyLogisticsMode.Vanilla || ModSettings.EarlyCanalOpeningsEnabled || ModSettings.TechnologySpread != ModSettings.TechnologySpreadMode.Vanilla || !ModSettings.CampaignEndDateEnabled || ModSettings.MineWarfareDisabled || ModSettings.SubmarineWarfareDisabled || ModSettings.CampaignMapWraparoundEnabled || ModSettings.ExperimentalNationShipPaintsEnabled;
+        => ModSettings.BattleWeatherAlwaysSunny || !ModSettings.ScreenEdgePanningEnabled || ModSettings.BattleSpottingRange != ModSettings.BattleSpottingRangeMode.Vanilla || ModSettings.BattleDamage != ModSettings.BattleDamageMode.Vanilla || ModSettings.RealisticShellDamageEnabled || ModSettings.DesignAccuracyPenaltiesBalanced || ModSettings.PortStrikeBalanced || ModSettings.SeaTransportLossesActiveForcesEnabled || ModSettings.AiFleetComposition != ModSettings.AiFleetCompositionMode.Vanilla || ModSettings.AdvancedAiBuilderEnabled || ModSettings.SmartAiDesignsEnabled || ModSettings.SmartRefitsEnabled || ModSettings.CampaignNavalMobility != ModSettings.CampaignNavalMobilityMode.Vanilla || ModSettings.TaskForceSustainmentFullEnabled || ModSettings.AiTaskForceStagingEnabled || ModSettings.HullSpeedAdjustmentEnabled || ModSettings.HullWeightAdjustmentEnabled || ModSettings.MajorShipTorpedoesRestricted || ModSettings.ObsoleteDesignRetentionEnabled || ModSettings.SuperstructureRefitsEnabled || ModSettings.ShipyardCapacityBalanced || ModSettings.ForeignPortCapacity != ModSettings.ForeignPortCapacityMode.Vanilla || ModSettings.ArmyLogistics != ModSettings.ArmyLogisticsMode.Vanilla || ModSettings.EarlyCanalOpeningsEnabled || ModSettings.TechnologySpread != ModSettings.TechnologySpreadMode.Vanilla || !ModSettings.CampaignEndDateEnabled || ModSettings.MineWarfareDisabled || ModSettings.SubmarineWarfareDisabled || ModSettings.CampaignMapWraparoundEnabled || ModSettings.ExperimentalNationShipPaintsEnabled;
 
     private static void AddLauncherTooltip(GameObject buttonObject)
         => AddTooltip(
@@ -1228,7 +1246,7 @@ internal static class InGameOptionsMenuPatch
             () => launcherButton != null && launcherButton.interactable);
 
     private static string LauncherTooltipText()
-        => $"UAD:VP Options\nBattle Weather: {BattleWeatherModeText(ModSettings.BattleWeatherAlwaysSunny)}\nBattle Spotting: {BattleSpottingRangeModeText(ModSettings.BattleSpottingRange)}\nBattle Damage: {BattleDamageModeText(ModSettings.BattleDamage)}\nRealistic Shell Damage: {RealisticShellDamageModeText(ModSettings.RealisticShellDamage)}\nCrew & Accuracy Balance: {DesignAccuracyPenaltiesModeText(ModSettings.DesignAccuracyPenaltyMode)}\nPort Strike: {PortStrikeModeText(ModSettings.PortStrikeBalanced)}\nSea Transport Losses: {SeaTransportLossesModeText(ModSettings.SeaTransportLossesActiveForcesEnabled)}\nAI Fleet Mix: {AiFleetCompositionModeText(ModSettings.AiFleetComposition)}\nAdvanced AI Builder: {AdvancedAiBuilderModeText(ModSettings.AdvancedAiBuilderEnabled)}\nSmart AI Designs: {SmartAiDesignsModeText(ModSettings.SmartAiDesignsEnabled)}\nShared Designs: {CampaignSharedDesignUsageSettings.CurrentModeText()}\nSmart Refits: {SmartRefitsModeText(ModSettings.SmartRefitsEnabled)}\nCampaign Naval Mobility: {CampaignNavalMobilityModeText(ModSettings.CampaignNavalMobility)}\nTask Force Sustainment: {TaskForceSustainmentModeText(ModSettings.TaskForceSustainmentFullEnabled)}\nAI Task Force Staging: {AiTaskForceStagingModeText(ModSettings.AiTaskForceStagingEnabled)}\nSuspend Dock Overcapacity: {ShipyardCapacityModeText(ModSettings.ShipyardCapacityBalanced)}\nForeign Port Capacity: {ForeignPortCapacityModeText(ModSettings.ForeignPortCapacity)}\nArmy Logistics: {ArmyLogisticsModeText(ModSettings.ArmyLogistics)}\nCanal Openings: {CanalOpeningModeText(ModSettings.EarlyCanalOpeningsEnabled)}\nTechnology Spread: {TechnologySpreadModeText(ModSettings.TechnologySpread)}\nCampaign End Date: {CampaignEndDateModeText(ModSettings.CampaignEndDateEnabled)}\nMine Warfare: {MineWarfareModeText(ModSettings.MineWarfareDisabled)}\nSubmarine Warfare: {SubmarineWarfareModeText(ModSettings.SubmarineWarfareDisabled)}\nHull Speed Adjustment: {HullSpeedAdjustmentModeText(ModSettings.HullSpeedAdjustmentEnabled)}\nHull Weight Adjustment: {HullWeightAdjustmentModeText(ModSettings.HullWeightAdjustmentEnabled)}\nCA+ Torpedoes: {MajorShipTorpedoesModeText(ModSettings.MajorShipTorpedoesRestricted)}\nObsolete Tech & Hulls: {ObsoleteDesignRetentionModeText(ModSettings.ObsoleteDesignRetentionEnabled)}\nSuperstructure Compatibility: {SuperstructureRefitsModeText(ModSettings.SuperstructureRefitsEnabled)}\nMap Geometry: {CampaignMapWraparoundModeText(ModSettings.CampaignMapWraparoundEnabled)}\nExperimental Nation Ship Paints: {ExperimentalNationShipPaintsModeText(ModSettings.ExperimentalNationShipPaintsEnabled)}";
+        => $"UAD:VP Options\nBattle Weather: {BattleWeatherModeText(ModSettings.BattleWeatherAlwaysSunny)}\nBattle Spotting: {BattleSpottingRangeModeText(ModSettings.BattleSpottingRange)}\nBattle Damage: {BattleDamageModeText(ModSettings.BattleDamage)}\nRealistic Shell Damage: {RealisticShellDamageModeText(ModSettings.RealisticShellDamage)}\nCrew & Accuracy Balance: {DesignAccuracyPenaltiesModeText(ModSettings.DesignAccuracyPenaltyMode)}\nPort Strike: {PortStrikeModeText(ModSettings.PortStrikeBalanced)}\nSea Transport Losses: {SeaTransportLossesModeText(ModSettings.SeaTransportLossesActiveForcesEnabled)}\nAI Fleet Mix: {AiFleetCompositionModeText(ModSettings.AiFleetComposition)}\nAdvanced AI Builder: {AdvancedAiBuilderModeText(ModSettings.AdvancedAiBuilderEnabled)}\nSmart AI Designs: {SmartAiDesignsModeText(ModSettings.SmartAiDesignsEnabled)}\nShared Designs: {CampaignSharedDesignUsageSettings.CurrentModeText()}\nSmart Refits: {SmartRefitsModeText(ModSettings.SmartRefitsEnabled)}\nCampaign Naval Mobility: {CampaignNavalMobilityModeText(ModSettings.CampaignNavalMobility)}\nTask Force Sustainment: {TaskForceSustainmentModeText(ModSettings.TaskForceSustainmentFullEnabled)}\nAI Task Force Staging: {AiTaskForceStagingModeText(ModSettings.AiTaskForceStagingEnabled)}\nSuspend Dock Overcapacity: {ShipyardCapacityModeText(ModSettings.ShipyardCapacityBalanced)}\nForeign Port Capacity: {ForeignPortCapacityModeText(ModSettings.ForeignPortCapacity)}\nArmy Logistics: {ArmyLogisticsModeText(ModSettings.ArmyLogistics)}\nCanal Openings: {CanalOpeningModeText(ModSettings.EarlyCanalOpeningsEnabled)}\nTechnology Spread: {TechnologySpreadModeText(ModSettings.TechnologySpread)}\nCampaign End Date: {CampaignEndDateModeText(ModSettings.CampaignEndDateEnabled)}\nMine Warfare: {MineWarfareModeText(ModSettings.MineWarfareDisabled)}\nSubmarine Warfare: {SubmarineWarfareModeText(ModSettings.SubmarineWarfareDisabled)}\nHull Speed Adjustment: {HullSpeedAdjustmentModeText(ModSettings.HullSpeedAdjustmentEnabled)}\nHull Weight Adjustment: {HullWeightAdjustmentModeText(ModSettings.HullWeightAdjustmentEnabled)}\nCA+ Torpedoes: {MajorShipTorpedoesModeText(ModSettings.MajorShipTorpedoesRestricted)}\nObsolete Tech & Hulls: {ObsoleteDesignRetentionModeText(ModSettings.ObsoleteDesignRetentionEnabled)}\nSuperstructure Compatibility: {SuperstructureRefitsModeText(ModSettings.SuperstructureRefitsEnabled)}\nScreen Edge Panning: {ScreenEdgePanningModeText(ModSettings.ScreenEdgePanningEnabled)}\nMap Geometry: {CampaignMapWraparoundModeText(ModSettings.CampaignMapWraparoundEnabled)}\nExperimental Nation Ship Paints: {ExperimentalNationShipPaintsModeText(ModSettings.ExperimentalNationShipPaintsEnabled)}";
 
     private static void AddTooltip(GameObject target, string text, Func<bool>? canShow = null)
         => AddTooltip(target, () => text, canShow);
@@ -1381,7 +1399,7 @@ internal static class InGameOptionsMenuPatch
             Section.Campaign => "Campaign",
             Section.CampaignII => "Campaign II",
             Section.ShipDesign => "Ship Design",
-            Section.Experimental => "Experimental",
+            Section.Visual => "Visual",
             Section.NationShipPaints => "Nation Ship Paints",
             _ => "Options",
         };
@@ -1424,6 +1442,9 @@ internal static class InGameOptionsMenuPatch
 
     private static string DesignAccuracyPenaltiesModeText(ModSettings.AccuracyPenaltyMode mode)
         => ModSettings.AccuracyPenaltyModeText(mode);
+
+    private static string ScreenEdgePanningModeText(bool enabled)
+        => ModSettings.ScreenEdgePanningModeText(enabled);
 
     private static string BattleSpottingRangeModeText(ModSettings.BattleSpottingRangeMode mode)
         => ModSettings.BattleSpottingRangeModeText(mode);

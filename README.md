@@ -2,7 +2,7 @@
 
 UAD Vanilla Plus (`UAD:VP`) is a lightweight mod for Ultimate Admiral: Dreadnoughts that keeps the base game feel while adding small quality-of-life improvements.
 
-Current version: `0.6.33`
+Current version: `0.7.38`
 
 ## Philosophy
 
@@ -106,14 +106,15 @@ Start the game normally after copying the DLL. If the mod loads, `UAD:VP` and th
 - **Crew & accuracy balance**: lets players flatten extreme smoke/stability/instability accuracy penalties, crew-training Accuracy/Aiming/Reload/Damage Control swings, and damage-state accuracy penalties from damaged fire control, damaged conning towers, flooding instability, and damage instability.
 - **Battle weather balance**: optionally force daytime, clear skies, calm wind, and calm seas instead of random bad-weather rolls.
 
-### Experimental
+### Visual
 
-- **Map Geometry**: optional `Disc World` seamless visual wrap-around for the campaign map at the Pacific edge, including source map material detail on side maps, clickable port/task-force/mission marker copies, wrapped task-force route visuals, and wrapped-map movement clicks/destinations. The `Flat Earth` setting keeps vanilla map geometry and remains the default.
+- **Screen Edge Panning**: optional camera control that disables mouse-at-screen-edge panning in battle and campaign views while preserving keyboard, drag, zoom, and minimap controls; `On` restores vanilla behavior.
+- **Map Geometry**: experimental `Disc World` lets you scroll across the Pacific at any zoom level. Side maps mirror terrain, labels, ports, task forces, missions, and routes. Movement clicks use vanilla destination checks and pathfinding. `Flat Earth` remains the default.
 - **Experimental Nation Ship Paints**: optional nation-themed ship paint schemes for designer previews and battles, with editable per-nation paint strings for hull, superstructure, and gun colors. This is disabled by default so vanilla ship materials remain unchanged unless players opt in.
 
 ## Known Issues
 
-- Map Geometry's `Disc World` mode is still experimental. Map surface/material details, labels, political overlays, grid visuals, wrapped port/task-force/mission marker clicks, task-force route visuals, and wrapped-map movement destination clicks wrap. Country/state border-line rendering on side maps is still under diagnostic investigation, and some less-common map interactions and marker types may still use vanilla map behavior.
+- In `Disc World`, side maps use the campaign border meshes when available. Some marker types and interactions still use vanilla map behavior. Vanilla pathfinding determines which routes cross the Pacific.
 - Experimental Nation Ship Paints is still being tuned for visual consistency and battle-load performance. Runtime texture recoloring remains disabled; the option currently uses material color clones only when explicitly enabled.
 - Superstructure Compatibility's `Unrestricted` mode is intentionally conservative, but newly exposed tower and funnel combinations may still need class-group tightening or a denylist after broader campaign testing.
 
